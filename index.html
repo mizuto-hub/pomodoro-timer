@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ポモドーロタイマー | 集中タイム</title>
+  <meta name="description" content="美しいポモドーロタイマーで集中力を高めよう。25分の作業と5分の休憩を繰り返して生産性を向上させましょう。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🍅</span>
+        <span class="logo-text">ポモドーロ</span>
+      </div>
+      <div class="session-info">
+        <span class="session-label">セッション</span>
+        <span class="session-count" id="sessionCount">0</span>
+      </div>
+    </header>
+
+    <!-- Mode Switcher -->
+    <nav class="mode-switcher" role="tablist" aria-label="タイマーモード">
+      <button class="mode-btn active" id="btn-pomodoro" role="tab" aria-selected="true" data-mode="pomodoro" data-time="1500">
+        ポモドーロ
+      </button>
+      <button class="mode-btn" id="btn-short" role="tab" aria-selected="false" data-mode="short" data-time="300">
+        短い休憩
+      </button>
+      <button class="mode-btn" id="btn-long" role="tab" aria-selected="false" data-mode="long" data-time="900">
+        長い休憩
+      </button>
+    </nav>
+
+    <!-- Timer Card -->
+    <main class="timer-card">
+      <div class="timer-ring-container">
+        <svg class="timer-ring" viewBox="0 0 280 280" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#f97316" />
+              <stop offset="50%" style="stop-color:#ef4444" />
+              <stop offset="100%" style="stop-color:#ec4899" />
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Track -->
+          <circle
+            class="ring-track"
+            cx="140" cy="140" r="120"
+            fill="none"
+            stroke="rgba(255,255,255,0.07)"
+            stroke-width="12"
+          />
+          <!-- Progress -->
+          <circle
+            class="ring-progress"
+            id="ringProgress"
+            cx="140" cy="140" r="120"
+            fill="none"
+            stroke="url(#ringGradient)"
+            stroke-width="12"
+            stroke-linecap="round"
+            stroke-dasharray="753.98"
+            stroke-dashoffset="0"
+            transform="rotate(-90 140 140)"
+            filter="url(#glow)"
+          />
+        </svg>
+
+        <div class="timer-display">
+          <div class="timer-time" id="timerDisplay" aria-live="polite" aria-label="残り時間">25:00</div>
+          <div class="timer-status" id="timerStatus">準備完了</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="ctrl-btn ctrl-reset" id="btnReset" aria-label="リセット" title="リセット">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+
+        <button class="ctrl-btn ctrl-main" id="btnStartPause" aria-label="スタート">
+          <svg class="icon-play" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5,3 19,12 5,21"/>
+          </svg>
+          <svg class="icon-pause hidden" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16"/>
+            <rect x="14" y="4" width="4" height="16"/>
+          </svg>
+        </button>
+
+        <button class="ctrl-btn ctrl-skip" id="btnSkip" aria-label="スキップ" title="スキップ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5,4 15,12 5,20"/>
+            <line x1="19" y1="5" x2="19" y2="19"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Task Input -->
+    <section class="task-section">
+      <h2 class="task-section-title">今日のタスク</h2>
+      <div class="task-input-row">
+        <input
+          type="text"
+          id="taskInput"
+          class="task-input"
+          placeholder="タスクを入力してください..."
+          maxlength="80"
+          aria-label="新しいタスク"
+        />
+        <button class="task-add-btn" id="taskAddBtn" aria-label="タスクを追加">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+      <ul class="task-list" id="taskList" role="list" aria-label="タスク一覧"></ul>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-section">
+      <div class="stat-card">
+        <div class="stat-value" id="statCompleted">0</div>
+        <div class="stat-label">完了</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statFocusTime">0m</div>
+        <div class="stat-label">集中時間</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">連続</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Completion Overlay -->
+  <div class="completion-overlay hidden" id="completionOverlay" role="dialog" aria-modal="true" aria-label="タイマー完了">
+    <div class="completion-card">
+      <div class="completion-emoji" id="completionEmoji">🎉</div>
+      <h2 class="completion-title" id="completionTitle">お疲れ様でした！</h2>
+      <p class="completion-message" id="completionMessage">ポモドーロ完了！休憩を取りましょう。</p>
+      <button class="completion-btn" id="completionBtn">次へ進む</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
